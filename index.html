@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExcuseBot 🤖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Space Mono', monospace;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #000000 100%);
+        }
+        .neon-glow {
+            text-shadow: 0 0 5px #00f7ff, 0 0 10px #00f7ff;
+        }
+        .glow-box {
+            box-shadow: 0 0 10px #00f7ff66;
+        }
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .excuse-card {
+            transition: all 0.3s ease;
+        }
+        .excuse-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        #excuseResult {
+            min-height: 150px;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-12 min-h-screen flex flex-col items-center justify-center">
+        <div class="max-w-2xl mx-auto text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold text-cyan-400 mb-4 neon-glow">
+                ExcuseBot <span class="text-white">🤖</span>
+            </h1>
+            <p class="text-lg text-gray-400">Your AI assistant for creative, plausible, or humorous excuses</p>
+        </div>
+
+        <div class="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 overflow-hidden max-w-2xl mx-auto w-full glow-box">
+            <div class="p-8">
+                <form id="excuseForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label for="situation" class="block text-white font-medium mb-2">Situation</label>
+                            <select id="situation" class="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                                <option value="missed a deadline">Missed a deadline</option>
+                                <option value="didn't reply to a message">Didn't reply to a message</option>
+                                <option value="was late to work/class">Was late to work/class</option>
+                                <option value="missed an appointment">Missed an appointment</option>
+                                <option value="forgot an important date">Forgot an important date</option>
+                                <option value="need an extension">Need an extension</option>
+                                <option value="skipping a date">Skipping a date</option>
+                                <option value="canceling plans">Canceling plans</option>
+                                <option value="other">Other (specify in details)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="recipient" class="block text-white font-medium mb-2">Who is it for?</label>
+                            <select id="recipient" class="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                                <option value="boss">My boss</option>
+                                <option value="professor">My professor</option>
+                                <option value="client">A client</option>
+                                <option value="friend">A friend</option>
+                                <option value="family member">A family member</option>
+                                <option value="colleague">A colleague</option>
+                                <option value="date">A date/romantic interest</option>
+                                <option value="other">Other (specify in details)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label for="tone" class="block text-white font-medium mb-2">Tone</label>
+                            <select id="tone" class="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                                <option value="funny">Funny</option>
+                                <option value="over-the-top">Over-the-top</option>
+                                <option value="believable">Believable/Plausible</option>
+                                <option value="wild">Wild/Ridiculous</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="excuseType" class="block text-white font-medium mb-2">Excuse Type</label>
+                            <select id="excuseType" class="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                                <option value="personal emergency">Personal emergency</option>
+                                <option value="technical issue">Technical issue</option>
+                                <option value="health-related">Health-related</option>
+                                <option value="family-related">Family-related</option>
+                                <option value="transportation">Transportation problem</option>
+                                <option value="environmental">Environmental (weather, etc.)</option>
+                                <option value="miscommunication">Miscommunication/Forgetfulness</option>
+                                <option value="social anxiety">Social anxiety/burnout</option>
+                                <option value="random">Surprise me!</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label for="customDetails" class="block text-white font-medium mb-2">Additional Details (optional)</label>
+                        <textarea id="customDetails" rows="3" placeholder="Add any specific details you'd like included..." class="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center text-lg glow-box">
+                        <i class="fas fa-bolt mr-2"></i> Generate Excuse
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="excuseResult" class="mt-8 w-full max-w-2xl">
+            <!-- Excuse will be displayed here -->
+        </div>
+
+        <div class="mt-12 text-center text-gray-500 text-sm">
+            <p>© 2023 ExcuseBot | For entertainment purposes only</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('excuseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const situation = document.getElementById('situation').value;
+            const recipient = document.getElementById('recipient').value;
+            const tone = document.getElementById('tone').value;
+            const excuseType = document.getElementById('excuseType').value;
+            const customDetails = document.getElementById('customDetails').value;
+            
+            // Generate excuse
+            generateExcuse(situation, recipient, tone, excuseType, customDetails);
+        });
+        
+        function generateExcuse(situation, recipient, tone, excuseType, customDetails) {
+            // Show loading state
+            const resultDiv = document.getElementById('excuseResult');
+            resultDiv.innerHTML = `
+                <div class="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6 text-center glow-box">
+                    <div class="flex justify-center mb-4">
+                        <div class="w-8 h-8 border-t-2 border-cyan-500 border-solid rounded-full animate-spin"></div>
+                    </div>
+                    <p class="text-gray-400">Crafting your perfect excuse...</p>
+                </div>
+            `;
+            
+            // Simulate API call with setTimeout
+            setTimeout(() => {
+                const excuse = createExcuse(situation, recipient, tone, excuseType, customDetails);
+                const tips = generateTips(situation, recipient, tone, excuseType);
+                const backupExcuse = createBackupExcuse(situation, recipient, tone, excuseType);
+                
+                // Display the excuse
+                resultDiv.innerHTML = `
+                    <div class="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6 excuse-card glow-box">
+                        <h3 class="text-cyan-400 text-xl mb-4 font-bold">Your Primary Excuse</h3>
+                        <p class="text-white text-lg mb-6">${excuse}</p>
+                        
+                        <div class="mb-6 border-t border-gray-700 pt-6">
+                            <h4 class="text-cyan-400 text-lg mb-3">Backup Excuse</h4>
+                            <p class="text-white">${backupExcuse}</p>
+                        </div>
+                        
+                        <div class="mb-6 border-t border-gray-700 pt-6">
+                            <h4 class="text-cyan-400 text-lg mb-3">Delivery Tips</h4>
+                            <ul class="text-white list-disc pl-5 space-y-2">
+                                ${tips.map(tip => `<li>${tip}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button id="copyBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm flex items-center">
+                                <i class="far fa-copy mr-2"></i> Copy Primary
+                            </button>
+                            <button id="regenerateBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm flex items-center">
+                                <i class="fas fa-redo-alt mr-2"></i> Regenerate
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners for copy and regenerate buttons
+                document.getElementById('copyBtn').addEventListener('click', function() {
+                    navigator.clipboard.writeText(excuse).then(() => {
+                        this.innerHTML = '<i class="fas fa-check mr-2"></i> Copied!';
+                        setTimeout(() => {
+                            this.innerHTML = '<i class="far fa-copy mr-2"></i> Copy Primary';
+                        }, 2000);
+                    });
+                });
+                
+                document.getElementById('regenerateBtn').addEventListener('click', function() {
+                    generateExcuse(situation, recipient, tone, excuseType, customDetails);
+                });
+                
+            }, 1500); // 1.5 second delay for effect
+        }
+        
+        function createExcuse(situation, recipient, tone, excuseType, customDetails) {
+            // Base excuses for different situations and excuse types
+            const excuses = {
+                'personal emergency': {
+                    'missed a deadline': "I had an unexpected personal emergency that required my immediate attention.",
+                    'didn\'t reply to a message': "I was dealing with a personal emergency and couldn't check my messages.",
+                    'was late to work/class': "A personal emergency came up this morning that I had to handle immediately.",
+                    'missed an appointment': "I had a sudden personal emergency that prevented me from making our appointment.",
+                    'forgot an important date': "I've been dealing with a personal emergency that's been consuming all my attention.",
+                    'need an extension': "I'm currently handling a personal emergency that's taking up all my time and energy.",
+                    'skipping a date': "A personal emergency has come up that I need to deal with right away.",
+                    'canceling plans': "I need to handle an unexpected personal emergency that just came up.",
+                    'other': "I'm in the middle of dealing with a personal emergency right now."
+                },
+                'technical issue': {
+                    'missed a deadline': "I encountered a critical technical issue that prevented me from submitting on time.",
+                    'didn\'t reply to a message': "My phone/computer had a technical malfunction and I couldn't access my messages.",
+                    'was late to work/class': "My alarm app crashed due to a software update and didn't go off this morning.",
+                    'missed an appointment': "My calendar app glitched and didn't send me the reminder notification.",
+                    'forgot an important date': "My digital calendar had a sync error and didn't display this important date.",
+                    'need an extension': "I'm experiencing technical difficulties with the software needed to complete this task.",
+                    'skipping a date': "My car's computer system is showing an error and the mechanic says it's not safe to drive.",
+                    'canceling plans': "My laptop crashed and I need to recover some critical files before tomorrow's deadline.",
+                    'other': "I'm dealing with some unexpected technical issues right now."
+                },
+                'health-related': {
+                    'missed a deadline': "I've been dealing with some health issues that affected my ability to focus and complete the work on time.",
+                    'didn\'t reply to a message': "I was feeling unwell and had to rest, away from my devices.",
+                    'was late to work/class': "I woke up feeling extremely unwell and needed some time to recover before coming in.",
+                    'missed an appointment': "I came down with a sudden illness and wasn't able to make it to our appointment.",
+                    'forgot an important date': "I've been on medication that's been affecting my memory lately.",
+                    'need an extension': "I'm currently dealing with some health issues that are slowing down my progress.",
+                    'skipping a date': "I'm coming down with something and don't want to risk getting you sick too.",
+                    'canceling plans': "I'm not feeling well enough to go out today, I think I need to rest.",
+                    'other': "I'm dealing with some health issues at the moment."
+                },
+                'family-related': {
+                    'missed a deadline': "A family situation required my immediate attention and took priority.",
+                    'didn\'t reply to a message': "I was handling an urgent family matter and couldn't check my messages.",
+                    'was late to work/class': "I had to help a family member with an emergency this morning.",
+                    'missed an appointment': "A family emergency came up that I had to address immediately.",
+                    'forgot an important date': "I've been preoccupied with some family matters lately.",
+                    'need an extension': "I'm currently dealing with some family issues that are taking up a lot of my time.",
+                    'skipping a date': "Something came up with my family that I need to take care of tonight.",
+                    'canceling plans': "I need to help a family member with something urgent that just came up.",
+                    'other': "I'm in the middle of handling a family situation right now."
+                },
+                'transportation': {
+                    'missed a deadline': "I had transportation issues that prevented me from accessing the necessary resources to complete the task on time.",
+                    'didn\'t reply to a message': "I was stuck on public transport with no signal for hours due to a breakdown.",
+                    'was late to work/class': "My car wouldn't start this morning and I had to find alternative transportation.",
+                    'missed an appointment': "I had unexpected car trouble on the way to our appointment.",
+                    'forgot an important date': "I was dealing with my car breaking down and it completely distracted me.",
+                    'need an extension': "My transportation issues have made it difficult to access the resources I need to complete this task.",
+                    'skipping a date': "My car broke down and it's at the mechanic's shop right now.",
+                    'canceling plans': "There's a major transportation strike affecting my ability to get there today.",
+                    'other': "I'm experiencing some transportation problems at the moment."
+                },
+                'environmental': {
+                    'missed a deadline': "Severe weather conditions affected my power and internet connectivity, preventing me from submitting on time.",
+                    'didn\'t reply to a message': "We had a power outage due to the storm and my devices were all dead.",
+                    'was late to work/class': "The unexpected snowstorm caused major traffic delays this morning.",
+                    'missed an appointment': "The flooding in my area made it impossible to leave my neighborhood safely.",
+                    'forgot an important date': "The evacuation warning for the wildfire had me completely distracted.",
+                    'need an extension': "The recent weather events have disrupted my work environment and schedule.",
+                    'skipping a date': "There's a severe weather warning in effect and it's not safe to be out tonight.",
+                    'canceling plans': "The air quality from the nearby fires is really bad today and triggering my allergies.",
+                    'other': "The current environmental conditions are making it difficult for me right now."
+                },
+                'miscommunication': {
+                    'missed a deadline': "There seems to have been a miscommunication about the actual deadline date.",
+                    'didn\'t reply to a message': "I thought I had replied but it looks like the message never sent.",
+                    'was late to work/class': "I misunderstood the start time for today's meeting/class.",
+                    'missed an appointment': "I had our appointment written down for a different day in my calendar.",
+                    'forgot an important date': "There was a mix-up in my calendar about the exact date.",
+                    'need an extension': "I misunderstood some of the requirements and need additional time to correct my work.",
+                    'skipping a date': "I think there was a miscommunication about our plans for tonight.",
+                    'canceling plans': "I just realized I double-booked myself for this time slot.",
+                    'other': "There seems to have been a miscommunication on my part."
+                },
+                'social anxiety': {
+                    'missed a deadline': "I've been experiencing heightened anxiety that made it difficult to focus on completing the task.",
+                    'didn\'t reply to a message': "I've been taking a mental health break from digital communications to manage my anxiety.",
+                    'was late to work/class': "I had an anxiety episode this morning and needed some time to compose myself.",
+                    'missed an appointment': "My anxiety was particularly severe today and I wasn't able to leave my home.",
+                    'forgot an important date': "My current mental health challenges have been affecting my memory and focus.",
+                    'need an extension': "I'm currently dealing with some mental health challenges that are affecting my productivity.",
+                    'skipping a date': "I'm feeling particularly anxious today and don't think I can handle social interaction right now.",
+                    'canceling plans': "I'm experiencing some burnout and really need a night to myself to recharge.",
+                    'other': "I'm dealing with some social anxiety and mental health needs at the moment."
+                },
+                'random': {
+                    'missed a deadline': ["My neighbor's drone crashed into my workspace and caused a small fire.", "I was selected for jury duty at the last minute.", "A movie production took over my street and I couldn't leave my building.", "I was helping an elderly person find their lost pet.", "My computer was hijacked by ransomware."],
+                    'didn\'t reply to a message': ["A squirrel got into my house and I spent hours trying to safely remove it.", "I dropped my phone in a fountain while trying to take a photo.", "I was volunteering at a surprise community event.", "My phone's AI assistant went rogue and blocked all my notifications.", "I was practicing a digital detox as recommended by my doctor."],
+                    'was late to work/class': ["A celebrity was filming on my street and security wouldn't let anyone leave.", "A flock of birds decided my car was their new home this morning.", "The buttons on my elevator were mysteriously all missing.", "I had to help deliver a baby in the subway station.", "My new smart home system locked me in my own bathroom."],
+                    'missed an appointment': ["I got stuck in an elevator with a touring acapella group.", "A flash mob formed right outside my building and blocked all exits.", "I was chosen as an emergency stand-in for a local theater production.", "My GPS led me to the wrong location entirely - I ended up two towns over.", "I found a lost time capsule and had to contact the historical society immediately."],
+                    'forgot an important date': ["I was selected to participate in a surprise psychology study about memory.", "My digital calendar switched to a different time zone for no reason.", "I was helping wildlife rescuers with baby ducks that fell into a storm drain.", "I discovered a minor gas leak in my building and had to coordinate with emergency services.", "I was interviewed as a witness to a minor crime and it took all day."],
+                    'need an extension': ["My documents were stolen by a very intelligent raccoon that's been terrorizing the neighborhood.", "I was selected to participate in a last-minute focus group for a new product.", "A water main broke and flooded my entire street, cutting off access to my home office.", "I discovered a beehive in my wall and had to work with specialists to safely relocate it.", "My neighbor's experimental cooking set off all the smoke alarms in our building and we were evacuated."],
+                    'skipping a date': ["I've been called in as a consultant on a top-secret project I'm not allowed to discuss.", "My ex is apparently at the same restaurant and I can't handle that level of awkwardness tonight.", "My pet iguana escaped and I need to find him before he terrorizes the neighborhood.", "I just found out I'm allergic to my new cologne and my face is having a reaction.", "I'm pretty sure I just saw my doppelgänger and I need to follow them to make sure they're not impersonating me."],
+                    'canceling plans': ["A distant relative left me a mysterious inheritance but I have to claim it in person today.", "My building is being used as a filming location for a movie and we're all stuck inside.", "I accidentally signed up for a flash mob and the performance is today.", "My smart home system has gone rogue and I'm currently locked out of my apartment.", "I just adopted a rescue animal that needs immediate attention and care."],
+                    'other': ["I was abducted by aliens... just kidding, but something equally unexpected happened.", "I'm participating in a 24-hour charity event that came up at the last minute.", "I discovered a minor celebrity is my new neighbor and got caught up helping them move in.", "I'm being featured in a local documentary and today is the only day they could film.", "I won a contest I forgot I entered and have to claim the prize immediately."]
+                }
+            };
+            
+            // Tone modifiers
+            const toneModifiers = {
+                'professional': {
+                    prefix: "I wanted to inform you that",
+                    suffix: "I appreciate your understanding in this matter."
+                },
+                'casual': {
+                    prefix: "Hey, just letting you know",
+                    suffix: "Thanks for being cool about it!"
+                },
+                'funny': {
+                    prefix: "You're not going to believe this, but",
+                    suffix: "I know it sounds like a bad movie plot, but it's true!"
+                },
+                'over-the-top': {
+                    prefix: "I'm absolutely devastated to report that",
+                    suffix: "It's been the most extraordinary and challenging situation of my entire life!"
+                },
+                'believable': {
+                    prefix: "I need to let you know that",
+                    suffix: "I hope you understand, and I'll make sure to handle this better next time."
+                },
+                'wild': {
+                    prefix: "Prepare yourself for this because",
+                    suffix: "I couldn't make this up if I tried! The universe has a weird sense of humor."
+                }
+            };
+            
+            // Recipient-specific adjustments
+            const recipientAdjustments = {
+                'boss': "I understand this impacts our work, and I've already taken steps to catch up.",
+                'professor': "I'm committed to my academic success and will make up for this setback.",
+                'client': "I value our professional relationship and will ensure this doesn't affect our deliverables.",
+                'friend': "I hope this doesn't cause any inconvenience, and I'll make it up to you.",
+                'family member': "Family means everything to me, and I feel terrible about letting you down.",
+                'colleague': "I know this affects our teamwork, and I'm ready to put in extra effort to compensate.",
+                'date': "I was really looking forward to our time together, and I'd love to reschedule when this is resolved.",
+                'other': "I value your time and understanding in this situation."
+            };
+            
+            // Get the base excuse
+            let baseExcuse;
+            if (excuseType === 'random') {
+                const randomExcuses = excuses['random'][situation] || excuses['random']['other'];
+                baseExcuse = randomExcuses[Math.floor(Math.random() * randomExcuses.length)];
+            } else {
+                baseExcuse = excuses[excuseType][situation] || excuses[excuseType]['other'];
+            }
+            
+            // Get tone modifiers
+            const toneMod = toneModifiers[tone] || toneModifiers['professional'];
+            
+            // Get recipient adjustment
+            const recipientMod = recipientAdjustments[recipient] || recipientAdjustments['other'];
+            
+            // Build the excuse
+            let finalExcuse = `${toneMod.prefix} ${baseExcuse} `;
+            
+            // Add recipient-specific adjustment
+            finalExcuse += `${recipientMod} `;
+            
+            // Add custom details if provided
+            if (customDetails) {
+                finalExcuse += `Additionally, ${customDetails}. `;
+            }
+            
+            // Add tone-specific suffix
+            finalExcuse += toneMod.suffix;
+            
+            return finalExcuse;
+        }
+        
+        function createBackupExcuse(situation, recipient, tone, excuseType) {
+            // If the excuse type is random, pick a different excuse type for the backup
+            let backupExcuseType = excuseType;
+            if (excuseType === 'random') {
+                const types = ['personal emergency', 'technical issue', 'health-related', 'family-related', 'transportation', 'environmental', 'miscommunication', 'social anxiety'];
+                backupExcuseType = types[Math.floor(Math.random() * types.length)];
+            } else {
+                // Pick a different excuse type for backup
+                const types = ['personal emergency', 'technical issue', 'health-related', 'family-related', 'transportation', 'environmental', 'miscommunication', 'social anxiety'];
+                const filteredTypes = types.filter(type => type !== excuseType);
+                backupExcuseType = filteredTypes[Math.floor(Math.random() * filteredTypes.length)];
+            }
+            
+            // Create a backup excuse with the new excuse type
+            return createExcuse(situation, recipient, tone, backupExcuseType, '');
+        }
+        
+        function generateTips(situation, recipient, tone, excuseType) {
+            const tips = [];
+            
+            // General tips based on tone
+            if (tone === 'professional' || tone === 'believable') {
+                tips.push("Keep your explanation brief and to the point - too many details can seem suspicious.");
+                tips.push("Maintain eye contact if delivering in person to convey sincerity.");
+                tips.push("Offer a concrete solution or make-up plan to show responsibility.");
+            } else if (tone === 'casual' || tone === 'funny') {
+                tips.push("Use a lighthearted tone but don't overdo the humor if the situation is serious.");
+                tips.push("A self-deprecating joke can help ease tension.");
+                tips.push("Read the room - be prepared to shift to a more serious tone if needed.");
+            } else if (tone === 'over-the-top' || tone === 'wild') {
+                tips.push("Commit to your story with confidence - hesitation will give you away.");
+                tips.push("Have a few specific details ready if questioned further.");
+                tips.push("Be prepared for skepticism and have a 'proof' element ready (like a photo).");
+            }
+            
+            // Recipient-specific tips
+            if (recipient === 'boss' || recipient === 'professor' || recipient === 'client') {
+                tips.push("Follow up with an email summarizing your conversation and reiterating your plan to make up for the inconvenience.");
+                tips.push("Offer to provide documentation if appropriate (doctor's note, service receipt, etc.).");
+            } else if (recipient === 'friend' || recipient === 'family member' || recipient === 'date') {
+                tips.push("Suggest an alternative plan or reschedule immediately to show you still value the relationship.");
+                tips.push("A small gesture of apology can go a long way (like offering to pay for the next meal).");
+            }
+            
+            // Situation-specific tips
+            if (situation === 'missed a deadline' || situation === 'need an extension') {
+                tips.push("Come prepared with a realistic timeline for when you can deliver.");
+                tips.push("Acknowledge the inconvenience caused and show appreciation for any flexibility.");
+            } else if (situation === 'was late to work/class' || situation === 'missed an appointment') {
+                tips.push("Arrive extra early next time to demonstrate your commitment.");
+                tips.push("Bring the focus to your usual punctuality if that's true.");
+            }
+            
+            return tips;
+        }
+    </script>
+</body>
+</html>
